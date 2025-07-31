@@ -1,0 +1,417 @@
+/* Workflow App Styles */
+.app-container {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.app-header {
+    background-color: white;
+    color: #1976d2;
+}
+
+.app-title {
+    margin-right: 24px;
+    font-weight: bold;
+    color: #1976d2;
+}
+
+.app-tabs .MuiTab-root {
+    text-transform: none;
+    font-weight: 500;
+    min-width: 120px;
+}
+
+.app-tabs .Mui-selected {
+    color: #1976d2;
+}
+
+.tab-content {
+    flex: 1;
+    overflow: hidden;
+}
+
+.tab-panel {
+    height: calc(100vh - 64px);
+}
+
+/* Workflow Manager Styles */
+.workflow-container {
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+}
+
+.workflow-main {
+    flex: 1;
+    height: 100vh;
+    border: 1px solid #e0e0e0;
+    position: relative;
+}
+
+.workflow-panel {
+    background-color: white;
+    padding: 8px;
+    border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.workflow-panel-button {
+    margin-right: 8px;
+}
+
+.workflow-panel-caption {
+    color: #666;
+}
+
+/* Node Styles */
+.node-container {
+    background-color: white;
+    border-radius: 8px;
+    min-width: 150px;
+    position: relative;
+    transition: all 0.2s ease;
+    transform: scale(1);
+}
+
+.node-container:hover {
+    border-color: #1976d2;
+    box-shadow: 0 4px 8px rgba(25, 118, 210, 0.2);
+}
+
+.node-container.selected {
+    border: 2px solid #1976d2;
+    transform: scale(1.02);
+    box-shadow: 0 4px 8px rgba(25, 118, 210, 0.3);
+}
+
+/* Connection Handle Styles */
+.connection-handle {
+    opacity: 0 !important;
+    transition: opacity 0.2s ease;
+}
+
+.react-flow__node:hover .connection-handle,
+.react-flow__node.selected .connection-handle,
+.react-flow__node:hover .react-flow__handle,
+.react-flow__node.selected .react-flow__handle {
+    opacity: 1 !important;
+}
+
+/* Alternative approach - target all handles within nodes */
+.react-flow__node:hover .react-flow__handle,
+.react-flow__node.selected .react-flow__handle {
+    opacity: 1 !important;
+}
+
+/* Ensure handles are always visible when node is hovered or selected */
+.react-flow__node:hover .react-flow__handle {
+    opacity: 1 !important;
+    transition: opacity 0.3s ease;
+}
+
+.react-flow__node.selected .react-flow__handle {
+    opacity: 1 !important;
+    transition: opacity 0.3s ease;
+}
+
+/* Force handle visibility on hover */
+.react-flow__node:hover .react-flow__handle[data-handleid] {
+    opacity: 1 !important;
+}
+
+.node-header {
+    background-color: #410566;
+    padding: 8px;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+}
+
+.node-header-text {
+    color: white;
+}
+
+.node-content {
+    padding: 16px;
+}
+
+.node-amount {
+    color: #1976d2;
+}
+
+/* Payment Init Node */
+.payment-init-container {
+    background-color: white;
+    border: 1px solid #aa1fff;
+    border-radius: 8px;
+    min-width: 150px;
+    position: relative;
+    transition: all 0.2s ease;
+    transform: scale(1);
+}
+
+.payment-init-container:hover {
+    border-color: #1976d2;
+    box-shadow: 0 4px 8px rgba(25, 118, 210, 0.2);
+}
+
+.payment-init-container.selected {
+    border: 2px solid #1976d2;
+    transform: scale(1.02);
+    box-shadow: 0 4px 8px rgba(25, 118, 210, 0.3);
+}
+
+/* Payment Country Node */
+.payment-country-container {
+    display: flex;
+    align-items: center;
+    border-radius: 8px;
+    background-color: #e2e8f0;
+    border: 2px solid #bbbdbf;
+    padding: 16px;
+    gap: 16px;
+    width: 155px;
+    position: relative;
+    transition: all 0.2s ease;
+    transform: scale(1);
+}
+
+.payment-country-container:hover {
+    border-color: #1976d2;
+    box-shadow: 0 4px 8px rgba(25, 118, 210, 0.2);
+}
+
+.payment-country-container.selected {
+    border: 2px solid #1976d2;
+    transform: scale(1.02);
+    box-shadow: 0 4px 8px rgba(25, 118, 210, 0.3);
+}
+
+.payment-country-flag {
+    font-size: 2em;
+    line-height: 2em;
+}
+
+.payment-country-content {
+    flex-grow: 1;
+}
+
+/* Payment Provider Node */
+.payment-provider-container {
+    display: flex;
+    border-radius: 24px;
+    border: 2px solid #5e5eff;
+    align-items: center;
+    background-color: white;
+    padding: 8px;
+    padding-bottom: 8px;
+    padding-left: 12px;
+    gap: 16px;
+    width: 140px;
+    position: relative;
+    transition: all 0.2s ease;
+    transform: scale(1);
+}
+
+.payment-provider-container:hover {
+    border-color: #1976d2;
+    box-shadow: 0 4px 8px rgba(25, 118, 210, 0.2);
+}
+
+.payment-provider-container.selected {
+    border: 2px solid #1976d2;
+    transform: scale(1.02);
+    box-shadow: 0 4px 8px rgba(25, 118, 210, 0.3);
+}
+
+.payment-provider-icon {
+    height: 16px;
+    width: 16px;
+}
+
+.payment-provider-icon img {
+    height: 100%;
+    width: 100%;
+}
+
+.payment-provider-content {
+    flex-grow: 1;
+}
+
+.payment-provider-name {
+    margin-top: -2px;
+}
+
+.payment-provider-delete {
+    pointer-events: all;
+}
+
+/* Custom Handle Styles */
+.custom-handle {
+    width: 8px;
+    height: 8px;
+    background: white;
+    border: 2px solid #90caf9;
+    border-radius: 50%;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+/* Edge Styles */
+.edge-chip {
+    background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+    color: #1976d2;
+    font-size: 11px;
+    font-weight: 500;
+    border: 1px solid #90caf9;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    transform: scale(1);
+    height: auto;
+    min-height: 24px;
+}
+
+.edge-chip:hover {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    transform: scale(1.05);
+    background: linear-gradient(135deg, #f3f9ff, #e3f2fd);
+}
+
+.edge-chip .MuiChip-label {
+    padding: 2px 6px;
+    color: #1976d2;
+    text-shadow: none;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 120px;
+}
+
+.edge-chip-content {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    justify-content: center;
+}
+
+.edge-chip-text {
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.edge-chip-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: 4px;
+}
+
+.edge-delete-button {
+    width: 16px;
+    height: 16px;
+    color: #d32f2f;
+    background-color: white;
+    border: 1px solid #d32f2f;
+}
+
+.edge-delete-button:hover {
+    background-color: #ffebee;
+}
+
+/* Node Sidebar Styles */
+.node-sidebar {
+    width: 280px;
+    background-color: #f5f5f5;
+    border-right: 1px solid #e0e0e0;
+    padding: 16px;
+    overflow-y: auto;
+}
+
+.sidebar-section {
+    margin-bottom: 24px;
+}
+
+.sidebar-title {
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: #333;
+}
+
+.sidebar-button {
+    margin-bottom: 8px;
+    width: 100%;
+    justify-content: flex-start;
+    text-transform: none;
+    font-weight: 500;
+}
+
+.sidebar-button:hover {
+    background-color: #e3f2fd;
+}
+
+.sidebar-divider {
+    margin: 16px 0;
+    border-color: #e0e0e0;
+}
+
+.sidebar-toggle {
+    margin-bottom: 8px;
+}
+
+.sidebar-save-button {
+    margin-top: 16px;
+    width: 100%;
+}
+
+/* Dialog Styles */
+.edge-dialog-content {
+    margin-top: 8px;
+}
+
+.edge-dialog-description {
+    margin-bottom: 16px;
+    color: #666;
+}
+
+.edge-dialog-hint {
+    margin-top: 8px;
+    display: block;
+    color: #666;
+}
+
+/* Alert Styles */
+.workflow-alert {
+    width: 100%;
+    max-width: 600px;
+    max-height: 400px;
+    overflow: auto;
+}
+
+.workflow-alert .MuiAlert-message {
+    font-family: monospace;
+    font-size: 12px;
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+.workflow-alert-title {
+    margin-bottom: 8px;
+}
+
+.workflow-alert-description {
+    margin-bottom: 8px;
+}
+
+.workflow-alert-preview {
+    font-size: 10px;
+    overflow: auto;
+    max-height: 200px;
+    background-color: #f5f5f5;
+    padding: 8px;
+    border-radius: 4px;
+    border: 1px solid #ddd;
+}
