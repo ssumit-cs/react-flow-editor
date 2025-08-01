@@ -10,7 +10,6 @@ import {
     Box,
     Chip,
 } from "@mui/material";
-import { Edge } from "reactflow";
 import { roleOptions } from "../../shared/constants";
 
 interface EdgeDialogProps {

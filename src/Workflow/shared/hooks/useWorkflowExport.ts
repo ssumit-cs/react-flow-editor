@@ -1,67 +1,68 @@
 import { useCallback } from "react";
 import { Node, Edge } from "reactflow";
 import { WorkflowExportData } from "../types";
-import { copyToClipboard } from "../utils/workflowUtils";
 
 export const useWorkflowExport = (
     instanceId: string,
     nodes: Node[],
     edges: Edge[],
-    connectionMode: string,
-    setShowAlert: (show: boolean) => void,
-    setAlertMessage: (message: string) => void
+    connectionMode: string
 ) => {
     const handleSaveWorkflow = useCallback(async (workflowData?: any) => {
         const finalWorkflowData: WorkflowExportData = workflowData || {
             instanceId,
-            nodes: nodes,
-            edges: edges,
-            serverNodes: [],
-            customNodes: [],
+            nodes: nodes || [],
+            edges: edges || [],
             metadata: {
                 savedAt: new Date().toISOString(),
-                totalNodes: nodes.length,
-                totalEdges: edges.length,
-                totalServerNodes: 0,
-                totalCustomNodes: 0,
-                connectionMode: connectionMode,
+                totalNodes: (nodes && nodes.length) || 0,
+                totalEdges: (edges && edges.length) || 0,
+                connectionMode: connectionMode || "loose",
             }
         };
 
-        // Create a detailed response message
-        const responseMessage = `✅ Workflow Saved Successfully!
-
-📊 Summary:
-• Instance ID: ${instanceId}
-• Total Nodes: ${finalWorkflowData.metadata.totalNodes}
-• Total Edges: ${finalWorkflowData.metadata.totalEdges}
-• Connection Mode: ${finalWorkflowData.metadata.connectionMode}
-• Saved At: ${new Date(finalWorkflowData.metadata.savedAt).toLocaleString()}
-
-📄 Complete JSON Response:
-${JSON.stringify(finalWorkflowData, null, 2)}
-
-💡 JSON data has been copied to clipboard automatically!`;
-
-        console.log(`=== WORKFLOW EXPORTED (${instanceId}) ===`);
+        console.log(`=== WORKFLOW EXPORTED (${instanceId || 'Unknown'}) ===`);
         console.log("Workflow Data:", finalWorkflowData);
-        console.log("JSON String:", JSON.stringify(finalWorkflowData, null, 2));
-        console.log("======================");
 
-        // Copy JSON to clipboard
-        const jsonString = JSON.stringify(finalWorkflowData, null, 2);
-        const copySuccess = await copyToClipboard(jsonString);
+        // Clean the data to remove circular references
+        const cleanWorkflowData = {
+            instanceId: finalWorkflowData.instanceId,
+            nodes: finalWorkflowData.nodes?.map(node => ({
+                id: node.id,
+                type: node.type,
+                position: node.position,
+                data: {
+                    name: node.data?.name,
+                    description: node.data?.description,
+                    roles: node.data?.roles,
+                    category: node.data?.category,
+                    type: node.data?.type
+                }
+            })) || [],
+            edges: finalWorkflowData.edges?.map(edge => ({
+                id: edge.id,
+                source: edge.source,
+                target: edge.target,
+                type: edge.type,
+                data: edge.data
+            })) || [],
+            metadata: finalWorkflowData.metadata
+        };
 
-        if (!copySuccess) {
-            // If copy failed, add manual copy instructions
-            const manualCopyMessage = responseMessage + "\n\n⚠️ Auto-copy failed. Please manually copy the JSON above.";
-            setAlertMessage(manualCopyMessage);
-        } else {
-            setAlertMessage(responseMessage);
+        let jsonString;
+        try {
+            jsonString = JSON.stringify(cleanWorkflowData, null, 2);
+            console.log("JSON String:", jsonString);
+        } catch (error) {
+            console.error("Error stringifying workflow data:", error);
+            jsonString = JSON.stringify({
+                error: "Failed to stringify workflow data",
+                instanceId: instanceId || 'Unknown',
+                timestamp: new Date().toISOString()
+            }, null, 2);
         }
 
-        setShowAlert(true);
-    }, [instanceId, nodes, edges, connectionMode, setShowAlert, setAlertMessage]);
+    }, [instanceId, nodes, edges, connectionMode]);
 
     return {
         handleSaveWorkflow,

@@ -6,14 +6,12 @@ import ReactFlow, {
     ReactFlowProvider,
 } from "reactflow";
 import "reactflow/dist/style.css";
-import { Box, Button, Alert, Snackbar } from "@mui/material";
+import { Box, Button } from "@mui/material";
 import {
     WorkflowInstanceProps,
     WorkflowManagerProps,
-    ServerNode,
 } from "./shared/types";
 import {
-    nodeTypes,
     roleOptions,
     initialEdges,
     initialNodes,
@@ -29,20 +27,19 @@ import {
 
 import {
     EdgeDialog,
-    NodeDialog,
     ContextMenu
 } from "./core/dialogs/index";
 
 import {
-    NodeSidebar,
-} from "./core";
+    NodeSidebarModular,
+} from "./core/sidebar/NodeSidebarModular";
 import { createEdgeTypes, createNodeTypes } from "./shared/utils/typeUtils";
+import { NodeData } from "./core/sidebar/utils";
 
 const WorkflowInstance: React.FC<WorkflowInstanceProps> = ({
     instanceId,
     initialNodesData = initialNodes,
     initialEdgesData = initialEdges,
-    defaultWorkflowJson
 }) => {
     // Use custom hooks for state management
     const {
@@ -53,10 +50,6 @@ const WorkflowInstance: React.FC<WorkflowInstanceProps> = ({
         setEdges,
         onEdgesChange,
         connectionMode,
-        showAlert,
-        setShowAlert,
-        alertMessage,
-        setAlertMessage,
         showEdgeNameDialog,
         setShowEdgeNameDialog,
         pendingConnection,
@@ -81,7 +74,6 @@ const WorkflowInstance: React.FC<WorkflowInstanceProps> = ({
         setEditingNodeData,
         contextMenu,
         setContextMenu,
-        handleCloseAlert,
         resetEdgeDialogStates,
         resetNodeDialogStates,
     } = useWorkflowState(initialNodesData, initialEdgesData);
@@ -121,7 +113,7 @@ const WorkflowInstance: React.FC<WorkflowInstanceProps> = ({
 
     const {
         handleSaveWorkflow,
-    } = useWorkflowExport(instanceId, nodes, edges, connectionMode, setShowAlert, setAlertMessage);
+    } = useWorkflowExport(instanceId, nodes, edges, connectionMode);
 
     // Create stable callback functions for edge handlers
     const onEditEdgeCallback = useCallback((edge: any) => {
@@ -140,48 +132,38 @@ const WorkflowInstance: React.FC<WorkflowInstanceProps> = ({
     const edgeTypes = useMemo(() => createEdgeTypes(onEditEdgeCallback, onDeleteEdgeCallback), [onEditEdgeCallback, onDeleteEdgeCallback]);
     const nodeTypesWithHandlers = useMemo(() => createNodeTypes(onDeleteNodeCallback), [onDeleteNodeCallback]);
 
-    const handleAddNode = () => {
-        // Handle adding new nodes
+    const handleAddNode = (nodeData: any) => {
+        if (nodeData.id && nodeData.position && nodeData.data) {
+            const newNode = {
+                id: nodeData.id,
+                type: nodeData.type,
+                position: nodeData.position,
+                data: nodeData.data
+            };
+            setNodes(prev => [...prev, newNode]);
+        }
     };
 
     const handleDeleteNode = (nodeId: string) => {
         handleNodeDelete(nodeId);
     };
 
-    const handleUpdateNode = (nodeId: string, data: any) => {
-        setNodes(nodes.map(node =>
-            node.id === nodeId ? { ...node, data: { ...node.data, ...data } } : node
-        ));
-    };
-
-    const handleEditServerNode = (node: ServerNode) => {
-        // Handle editing server nodes
-    };
-
-    const handleDeleteServerNode = (nodeId: string) => {
-        // Handle deleting server nodes
-    };
-
-    const handleEditCustomNode = (node: ServerNode) => {
-        // Handle editing custom nodes
-    };
-
-    const handleDeleteCustomNode = (nodeId: string) => {
-        // Handle deleting custom nodes
+    const handleUpdateNode = (nodeId: string, updatedData: Partial<NodeData>) => {
+        setNodes(prevNodes =>
+            prevNodes.map(node =>
+                node.id === nodeId
+                    ? { ...node, data: { ...node.data, ...updatedData } }
+                    : node
+            )
+        );
     };
 
     return (
         <Box className="workflow-container">
-            <NodeSidebar
+            <NodeSidebarModular
                 onAddNode={handleAddNode}
                 onDeleteNode={handleDeleteNode}
                 onUpdateNode={handleUpdateNode}
-                onSaveWorkflow={handleSaveWorkflow}
-                defaultWorkflowJson={defaultWorkflowJson}
-                onEditServerNode={handleEditServerNode}
-                onDeleteServerNode={handleDeleteServerNode}
-                onEditCustomNode={handleEditCustomNode}
-                onDeleteCustomNode={handleDeleteCustomNode}
                 nodes={nodes}
             />
             <Box className="workflow-main">
@@ -238,8 +220,7 @@ const WorkflowInstance: React.FC<WorkflowInstanceProps> = ({
                     </Panel>
 
                     <Panel position="top-left">
-                        <Box className="workflow-panel">
-                        </Box>
+                        <Box className="workflow-panel"></Box>
                     </Panel>
                 </ReactFlow>
 
@@ -321,54 +302,6 @@ const WorkflowInstance: React.FC<WorkflowInstanceProps> = ({
                     roleOptions={roleOptions}
                 />
 
-                {/* Node Edit Dialog */}
-                <NodeDialog
-                    open={showNodeEditDialog}
-                    onClose={() => handleNodeEditCancel(
-                        setShowNodeEditDialog,
-                        setEditingNode,
-                        setEditingNodeData
-                    )}
-                    onConfirm={() => handleNodeEditConfirm(
-                        editingNode,
-                        editingNodeData,
-                        setShowNodeEditDialog,
-                        setEditingNode,
-                        setEditingNodeData
-                    )}
-                    title="Edit Node"
-                    editingNodeData={editingNodeData}
-                    setEditingNodeData={setEditingNodeData}
-                    roleOptions={roleOptions}
-                />
-
-                {/* Alert Snackbar */}
-                <Snackbar
-                    open={showAlert}
-                    autoHideDuration={12000}
-                    onClose={handleCloseAlert}
-                    anchorOrigin={{ vertical: "top", horizontal: "center" }}
-                    sx={{ maxWidth: "90vw" }}
-                >
-                    <Alert
-                        onClose={handleCloseAlert}
-                        severity="success"
-                        sx={{
-                            width: "100%",
-                            maxWidth: "800px",
-                            maxHeight: "70vh",
-                            overflow: "auto",
-                            "& .MuiAlert-message": {
-                                whiteSpace: "pre-wrap",
-                                fontFamily: "monospace",
-                                fontSize: "12px",
-                                lineHeight: "1.4"
-                            }
-                        }}
-                    >
-                        {alertMessage}
-                    </Alert>
-                </Snackbar>
             </Box>
         </Box>
     );
@@ -382,7 +315,6 @@ export const WorkflowManager: React.FC<WorkflowManagerProps> = ({
         <ReactFlowProvider>
             <WorkflowInstance
                 instanceId={instanceId}
-                defaultWorkflowJson={defaultWorkflowJson}
             />
         </ReactFlowProvider>
     );

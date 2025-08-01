@@ -39,7 +39,7 @@ export const filterNodesByServerId = (
     nodes: Node[],
     serverNodeId: string
 ): Node[] => {
-    return nodes.filter(node => 
+    return nodes.filter(node =>
         node.data?.serverNodeId === serverNodeId ||
         (node.data?.isServerNode && node.data?.serverNodeId === serverNodeId)
     );
@@ -77,48 +77,21 @@ export const removeNodesByServerId = (
     setNodes(filteredNodes);
 };
 
-export const copyToClipboard = async (text: string): Promise<boolean> => {
-    try {
-        await navigator.clipboard.writeText(text);
-        return true;
-    } catch (err) {
-        // Fallback for older browsers
-        const textArea = document.createElement('textarea');
-        textArea.value = text;
-        document.body.appendChild(textArea);
-        textArea.focus();
-        textArea.select();
-        try {
-            document.execCommand('copy');
-            document.body.removeChild(textArea);
-            return true;
-        } catch (fallbackErr) {
-            document.body.removeChild(textArea);
-            return false;
-        }
-    }
-};
 
 export const generateWorkflowExport = (
     instanceId: string,
     nodes: Node[],
     edges: Edge[],
-    serverNodes: ServerNode[],
-    customNodes: ServerNode[],
     connectionMode: string
 ) => {
     return {
         instanceId,
         nodes,
         edges,
-        serverNodes,
-        customNodes,
         metadata: {
             savedAt: new Date().toISOString(),
             totalNodes: nodes.length,
             totalEdges: edges.length,
-            totalServerNodes: serverNodes.length,
-            totalCustomNodes: customNodes.length,
             connectionMode,
         }
     };

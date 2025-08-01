@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { nodeTypes } from "../constants";
 import { CustomEdge } from "../../edges/components";
 
@@ -14,5 +14,9 @@ export const createEdgeTypes = (onEditEdge: any, onDeleteEdge: any) => ({
 });
 
 export const createNodeTypes = (onDeleteNode: any) => ({
-    ...nodeTypes,
-}); 
+    defaultNode: (props: any) => {
+        const NodeComponent = nodeTypes.defaultNode;
+        return <NodeComponent {...props} data={{ ...props.data, onDelete: onDeleteNode }} />;
+    }
+});
+

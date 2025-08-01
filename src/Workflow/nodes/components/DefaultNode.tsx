@@ -2,7 +2,7 @@ import React from "react";
 import { BaseNode } from "./BaseNode";
 import { getRandomColor } from "../utils/colorUtils";
 
-interface PaymentCountryProps {
+interface DefaultNodeProps {
   data: {
     name?: string;
     country?: string;
@@ -17,8 +17,8 @@ interface PaymentCountryProps {
   id: string;
 }
 
-export default function PaymentCountry({ data, selected, id }: PaymentCountryProps) {
-  const nodeColor = getRandomColor(data.name || "Payment Country");
+export default function DefaultNode({ data, selected, id }: DefaultNodeProps) {
+  const nodeColor = getRandomColor(data.name || "Default State");
 
   const handleDelete = (e: React.MouseEvent) => {
     if (data.onDelete) {
@@ -28,7 +28,7 @@ export default function PaymentCountry({ data, selected, id }: PaymentCountryPro
 
   return (
     <BaseNode
-      title={data.name || "Payment Country"}
+      title={data.name || "Default State"}
       nodeColor={nodeColor}
       selected={selected}
       description={data.description}

@@ -1,10 +1,8 @@
-import { PaymentInit, PaymentCountry, PaymentProvider } from "../../nodes/components";
+import { DefaultNode } from "../../nodes/components";
 import { CustomEdge } from "../../edges/components";
 
 export const nodeTypes = {
-    paymentInit: PaymentInit,
-    paymentCountry: PaymentCountry,
-    paymentProvider: PaymentProvider,
+    defaultNode: DefaultNode,
 };
 
 export const roleOptions = [

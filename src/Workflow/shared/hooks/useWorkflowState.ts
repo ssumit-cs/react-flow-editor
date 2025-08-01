@@ -11,10 +11,6 @@ export const useWorkflowState = (
     const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdgesData);
     const [connectionMode] = useState<ConnectionMode>(ConnectionMode.Loose);
 
-    // Alert states
-    const [showAlert, setShowAlert] = useState(false);
-    const [alertMessage, setAlertMessage] = useState("");
-
     // Edge dialog states
     const [showEdgeNameDialog, setShowEdgeNameDialog] = useState(false);
     const [pendingConnection, setPendingConnection] = useState<Connection | null>(null);
@@ -35,9 +31,6 @@ export const useWorkflowState = (
     });
     const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
 
-    const handleCloseAlert = useCallback(() => {
-        setShowAlert(false);
-    }, []);
 
     const resetEdgeDialogStates = useCallback(() => {
         setShowEdgeNameDialog(false);
@@ -70,10 +63,6 @@ export const useWorkflowState = (
         setEdges,
         onEdgesChange,
         connectionMode,
-        showAlert,
-        setShowAlert,
-        alertMessage,
-        setAlertMessage,
         showEdgeNameDialog,
         setShowEdgeNameDialog,
         pendingConnection,
@@ -100,7 +89,6 @@ export const useWorkflowState = (
         setContextMenu,
 
         // Actions
-        handleCloseAlert,
         resetEdgeDialogStates,
         resetNodeDialogStates,
     };

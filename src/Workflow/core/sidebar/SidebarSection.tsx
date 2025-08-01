@@ -1,30 +1,26 @@
 import React from "react";
 import { Box, Typography, Stack, Card, CardContent, IconButton, Tooltip, Alert } from "@mui/material";
 import { Delete as DeleteIcon, Edit as EditIcon, CloudDownload as CloudDownloadIcon } from "@mui/icons-material";
-import { ServerNode } from "../../shared/types";
+import { NodeData } from "./utils";
+
 
 interface SidebarSectionProps {
     title: string;
-    nodes: ServerNode[];
+    nodes: NodeData[];
     loading?: boolean;
     showRefreshButton?: boolean;
     onRefresh?: () => void;
-    onEditNode?: (node: ServerNode) => void;
+    onEditNode?: (node: NodeData) => void;
     onDeleteNode?: (nodeId: string) => void;
-    onDragStart?: (e: React.DragEvent, node: ServerNode) => void;
-    getNodeTypeLabel: (type: string) => string;
+    onDragStart?: (e: React.DragEvent, node: NodeData) => void;
 }
 
 export const SidebarSection: React.FC<SidebarSectionProps> = ({
     title,
     nodes,
-    loading = false,
-    showRefreshButton = false,
-    onRefresh,
     onEditNode,
     onDeleteNode,
     onDragStart,
-    getNodeTypeLabel,
 }) => {
     return (
         <Box className="sidebar-section">
@@ -32,22 +28,7 @@ export const SidebarSection: React.FC<SidebarSectionProps> = ({
                 <Typography variant="subtitle2" className="sidebar-title">
                     {title}
                 </Typography>
-                {showRefreshButton && (
-                    <IconButton
-                        size="small"
-                        onClick={onRefresh}
-                        disabled={loading}
-                    >
-                        <CloudDownloadIcon fontSize="small" />
-                    </IconButton>
-                )}
             </Box>
-
-            {loading && (
-                <Alert severity="info" sx={{ mb: 2 }}>
-                    Loading server states...
-                </Alert>
-            )}
 
             <Stack spacing={1}>
                 {nodes.map((node) => (
@@ -63,9 +44,6 @@ export const SidebarSection: React.FC<SidebarSectionProps> = ({
                                 <Box>
                                     <Typography variant="body2" sx={{ fontWeight: 500 }}>
                                         {node.name}
-                                    </Typography>
-                                    <Typography variant="caption" color="text.secondary">
-                                        {getNodeTypeLabel(node.type)}
                                     </Typography>
                                 </Box>
                                 <Box sx={{ display: "flex", gap: 0.5, opacity: 0, "&:hover": { opacity: 1 } }}>
