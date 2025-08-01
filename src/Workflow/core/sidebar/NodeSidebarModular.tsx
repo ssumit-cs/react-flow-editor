@@ -1,31 +1,21 @@
-import React from "react";
+import React, { useState } from "react";
 import { Box, Button, Divider } from "@mui/material";
 import { Add as AddIcon } from "@mui/icons-material";
 import { Node } from "reactflow";
-import { ServerNode } from "../../shared/types";
-import { useSidebarState } from "../../shared/hooks/useSidebarState";
-import { getNodeTypeLabel, handleDragStart, generateWorkflowData } from "../../shared/utils/sidebarUtils";
 import { NodeEditDialog } from "./NodeEditDialog";
 import { SidebarSection } from "./SidebarSection";
+import {
+    handleDragStart,
+    convertNodesToSidebarFormat,
+    NodeData
+} from "./utils";
 
-interface NodeData {
-    name?: string;
-    description?: string;
-    roles?: string[];
-    [key: string]: any;
-}
 
 interface NodeSidebarProps {
     nodes: Node[];
-    onAddNode: (nodeData: Partial<Node>) => void;
+    onAddNode: (nodeData: any) => void;
     onDeleteNode: (nodeId: string) => void;
     onUpdateNode: (nodeId: string, data: NodeData) => void;
-    onSaveWorkflow: (workflowData: any) => void;
-    defaultWorkflowJson?: any;
-    onEditServerNode?: (node: ServerNode) => void;
-    onDeleteServerNode?: (nodeId: string) => void;
-    onEditCustomNode?: (node: ServerNode) => void;
-    onDeleteCustomNode?: (nodeId: string) => void;
 }
 
 export const NodeSidebarModular: React.FC<NodeSidebarProps> = ({
@@ -33,76 +23,62 @@ export const NodeSidebarModular: React.FC<NodeSidebarProps> = ({
     onAddNode,
     onDeleteNode,
     onUpdateNode,
-    onSaveWorkflow,
-    defaultWorkflowJson,
-    onEditServerNode,
-    onDeleteServerNode,
-    onEditCustomNode,
-    onDeleteCustomNode,
 }) => {
-    const {
-        open,
-        serverNodes,
-        customNodes,
-        loading,
-        showServerNodeEditDialog,
-        showCustomNodeEditDialog,
-        newNodeData,
-        editingNodeData,
-        handleOpen,
-        handleClose,
-        handleServerNodeEdit,
-        handleCustomNodeEdit,
-        handleServerNodeEditConfirm,
-        handleCustomNodeEditConfirm,
-        handleServerNodeDelete,
-        handleCustomNodeDelete,
-        handleAddCustomNode,
-        loadServerNodes,
-        setNewNodeData,
-        setEditingNodeData,
-        setShowServerNodeEditDialog,
-        setShowCustomNodeEditDialog,
-    } = useSidebarState(defaultWorkflowJson);
+    // Local state for dialog management
+    const [open, setOpen] = useState(false);
+    const [selectedNode, setSelectedNode] = useState<Node>();
+    const [nodeData, setNodeData] = useState<NodeData>();
 
-    const handleServerNodeEditConfirmWithCallback = () => {
-        const updatedNode = handleServerNodeEditConfirm();
-        if (updatedNode && onEditServerNode) {
-            onEditServerNode(updatedNode);
-        }
+    const handleOpen = () => {
+        setOpen(true);
     };
 
-    const handleCustomNodeEditConfirmWithCallback = () => {
-        const updatedNode = handleCustomNodeEditConfirm();
-        if (updatedNode && onEditCustomNode) {
-            onEditCustomNode(updatedNode);
-        }
+
+
+    const handleEditNode = (node: Node) => {
+        setSelectedNode(node);
+        setNodeData({
+            id: node.id,
+            name: node.data?.name || "",
+            description: node.data?.description || "",
+            roles: node.data?.roles || []
+        });
+        setOpen(true);
     };
 
-    const handleServerNodeDeleteWithCallback = (nodeId: string) => {
-        handleServerNodeDelete(nodeId);
+    const handleDeleteNode = (nodeId: string) => {
         onDeleteNode(nodeId);
-        if (onDeleteServerNode) {
-            onDeleteServerNode(nodeId);
-        }
     };
 
-    const handleCustomNodeDeleteWithCallback = (nodeId: string) => {
-        handleCustomNodeDelete(nodeId);
-        onDeleteNode(nodeId);
-        if (onDeleteCustomNode) {
-            onDeleteCustomNode(nodeId);
+    const handleConfirm = (updatedNodeData: NodeData) => {
+        console.debug("handleConfirm", updatedNodeData);
+        if (updatedNodeData.id) {
+            // Update existing node
+            onUpdateNode(updatedNodeData.id, updatedNodeData);
+        } else {
+            // Add new node
+            const newNode = {
+                id: `node-${Date.now()}`,
+                type: "defaultNode", // Set the correct node type
+                position: { x: Math.random() * 400, y: Math.random() * 400 },
+                data: {
+                    name: updatedNodeData.name,
+                    description: updatedNodeData.description,
+                    roles: updatedNodeData.roles
+                }
+            };
+            onAddNode(newNode);
         }
+        setOpen(false);
+        setNodeData(undefined);
     };
 
-    const handleSaveWorkflow = () => {
-        const workflowData = generateWorkflowData(nodes, serverNodes, customNodes);
-        onSaveWorkflow(workflowData);
-    };
+    // Convert all nodes to sidebar format - no separation
+    const sidebarNodes = convertNodesToSidebarFormat(nodes);
 
     return (
         <Box className="node-sidebar">
-            {/* Add State Button at Top */}
+            {/* Add Node Button */}
             <Box className="sidebar-section">
                 <Button
                     variant="contained"
@@ -113,79 +89,29 @@ export const NodeSidebarModular: React.FC<NodeSidebarProps> = ({
                     className="sidebar-save-button"
                     sx={{ mb: 2 }}
                 >
-                    Add State
+                    Add New State
                 </Button>
             </Box>
 
-            {/* Server Nodes Section */}
+            {/* Workflow Nodes Section */}
             <SidebarSection
-                title="Server States"
-                nodes={serverNodes}
-                loading={loading}
-                showRefreshButton={true}
-                onRefresh={loadServerNodes}
-                onEditNode={handleServerNodeEdit}
-                onDeleteNode={handleServerNodeDeleteWithCallback}
+                title="All States"
+                nodes={sidebarNodes}
+                onEditNode={(node) => {
+                    const originalNode = nodes.find(n => n.id === node.id);
+                    if (originalNode) {
+                        handleEditNode(originalNode);
+                    }
+                }}
+                onDeleteNode={handleDeleteNode}
                 onDragStart={handleDragStart}
-                getNodeTypeLabel={getNodeTypeLabel}
             />
 
-            <Divider className="sidebar-divider" />
-
-            {/* Custom Nodes Section */}
-            <SidebarSection
-                title="Custom States"
-                nodes={customNodes}
-                onEditNode={handleCustomNodeEdit}
-                onDeleteNode={handleCustomNodeDeleteWithCallback}
-                onDragStart={handleDragStart}
-                getNodeTypeLabel={getNodeTypeLabel}
-            />
-
-            <Divider className="sidebar-divider" />
-
-            {/* Current Nodes Section */}
-            <SidebarSection
-                title="Workflow States"
-                nodes={nodes.map(node => ({
-                    id: node.id,
-                    type: node.type || 'unknown',
-                    name: node.data?.name || "Unnamed Node",
-                    description: node.data?.description || "",
-                    roles: node.data?.roles || [],
-                    category: node.data?.category || "Workflow"
-                }))}
-                getNodeTypeLabel={getNodeTypeLabel}
-            />
-
-            {/* Add Custom State Dialog */}
+            {/* Add/Edit Node Dialog */}
             <NodeEditDialog
                 open={open}
-                title="Add Custom State"
-                nodeData={newNodeData}
-                onClose={handleClose}
-                onConfirm={handleAddCustomNode}
-                onDataChange={setNewNodeData}
-            />
-
-            {/* Server Node Edit Dialog */}
-            <NodeEditDialog
-                open={showServerNodeEditDialog}
-                title="Edit Server Node"
-                nodeData={editingNodeData}
-                onClose={() => setShowServerNodeEditDialog(false)}
-                onConfirm={handleServerNodeEditConfirmWithCallback}
-                onDataChange={setEditingNodeData}
-            />
-
-            {/* Custom Node Edit Dialog */}
-            <NodeEditDialog
-                open={showCustomNodeEditDialog}
-                title="Edit Custom Node"
-                nodeData={editingNodeData}
-                onClose={() => setShowCustomNodeEditDialog(false)}
-                onConfirm={handleCustomNodeEditConfirmWithCallback}
-                onDataChange={setEditingNodeData}
+                nodeData={nodeData}
+                onConfirm={handleConfirm}
             />
         </Box>
     );

@@ -23,16 +23,10 @@ export const CustomEdgeModular: React.FC<CustomEdgeProps> = ({
     onEditEdge,
     onDeleteEdge,
 }) => {
-    const { path, arrowX, arrowY, pathPoints } = getEdgePath(
-        sourceX,
-        sourceY,
-        targetX,
-        targetY,
-        sourcePosition,
-        targetPosition
-    );
-
-    const edgeCenter = getEdgeCenter(pathPoints, sourceX, sourceY, targetX, targetY);
+    // Simple straight line for testing
+    const path = `M ${sourceX} ${sourceY} L ${targetX} ${targetY}`;
+    const centerX = (sourceX + targetX) / 2;
+    const centerY = (sourceY + targetY) / 2;
 
     const handleLabelClick = () => {
         if (onEditEdge) {
@@ -58,32 +52,30 @@ export const CustomEdgeModular: React.FC<CustomEdgeProps> = ({
 
     return (
         <>
-            <EdgeArrow id={id} />
-
-            {/* Edge Path with Arrow */}
+            {/* Simple Edge Path */}
             <path
                 d={path}
                 stroke="#1976d2"
-                strokeWidth="0.8"
+                strokeWidth="2"
                 fill="none"
-                markerEnd={`url(#arrow-${id})`}
                 style={{
                     cursor: "pointer",
                     pointerEvents: "all",
                 }}
             />
 
-            <EdgeLabel
-                id={id}
-                centerX={edgeCenter.x}
-                centerY={edgeCenter.y}
-                label={data?.label || "Connection"}
-                onEdit={handleLabelClick}
-                onDelete={handleDeleteClick}
-            />
-
-            {/* Connection Points for Dragging - only show source point */}
-            <EdgeConnectionPoint x={sourceX} y={sourceY} />
+            {/* Simple Label */}
+            <text
+                x={centerX}
+                y={centerY}
+                textAnchor="middle"
+                dominantBaseline="middle"
+                fill="#1976d2"
+                fontSize="12"
+                style={{ pointerEvents: "none" }}
+            >
+                {data?.label || "Connection"}
+            </text>
         </>
     );
 }; 

@@ -25,14 +25,15 @@ export const BaseNode: React.FC<BaseNodeProps> = ({
 }) => {
   const [isHovered, setIsHovered] = useState(false);
 
+
+
   const handleDeleteClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     onDelete(e);
   };
 
   // Dynamic handle generation based on node dimensions
-  const handleStyle = {
-    background: nodeColor,
+  const baseHandleStyle = {
     border: "2px solid white",
     width: "8px",
     height: "8px",
@@ -41,89 +42,137 @@ export const BaseNode: React.FC<BaseNodeProps> = ({
     cursor: "crosshair",
   };
 
+  // Different colors for source and target handles
+  const sourceHandleStyle = {
+    ...baseHandleStyle,
+    background: "#4CAF50", // Green for source handles
+  };
+
+  const targetHandleStyle = {
+    ...baseHandleStyle,
+    background: "#2196F3", // Blue for target handles
+  };
+
   // Generate handles dynamically for each side
   const generateHandles = useMemo(() => {
     const handles = [];
-    const handleCount = 6; // 6 handles per side = 24 total
+    const handleCount = 20; // 20 handles per side = 80 total
+
+    // Determine which handles to show based on state
+    const showSourceHandles = isHovered && !selected; // Show source on hover (but not when selected)
+    const showTargetHandles = selected; // Show target when selected (connection mode)
+
+    // Debug logging
+    console.log('Handle visibility:', { isHovered, selected, showSourceHandles, showTargetHandles });
 
     // Top handles
     for (let i = 0; i < handleCount; i++) {
-      const percentage = (i / (handleCount - 1)) * 100;
-      handles.push(
-        <Handle
-          key={`top-${i}`}
-          type={i % 2 === 0 ? "target" : "source"}
-          position={Position.Top}
-          id={`top-${i}`}
-          style={{
-            ...handleStyle,
-            top: -4,
-            left: `${percentage}%`,
-            transform: "translateX(-50%)",
-          }}
-        />
-      );
+      const isSource = i % 2 === 1; // Odd indices are source handles
+      const shouldShow = (isSource && showSourceHandles) || (!isSource && showTargetHandles);
+
+      if (shouldShow) {
+        const percentage = (i / (handleCount - 1)) * 100;
+        const handleStyle = isSource ? sourceHandleStyle : targetHandleStyle;
+        handles.push(
+          <Handle
+            key={`top-${i}`}
+            type={isSource ? "source" : "target"}
+            position={Position.Top}
+            id={`top-${i}`}
+            style={{
+              ...handleStyle,
+              top: -4,
+              left: `${percentage}%`,
+              transform: "translateX(-50%)",
+            }}
+          />
+        );
+      }
     }
 
     // Bottom handles
     for (let i = 0; i < handleCount; i++) {
-      const percentage = (i / (handleCount - 1)) * 100;
-      handles.push(
-        <Handle
-          key={`bottom-${i}`}
-          type={i % 2 === 0 ? "target" : "source"}
-          position={Position.Bottom}
-          id={`bottom-${i}`}
-          style={{
-            ...handleStyle,
-            bottom: -4,
-            left: `${percentage}%`,
-            transform: "translateX(-50%)",
-          }}
-        />
-      );
+      const isSource = i % 2 === 1; // Odd indices are source handles
+      const shouldShow = (isSource && showSourceHandles) || (!isSource && showTargetHandles);
+
+      if (shouldShow) {
+        const percentage = (i / (handleCount - 1)) * 100;
+        const handleStyle = isSource ? sourceHandleStyle : targetHandleStyle;
+        handles.push(
+          <Handle
+            key={`bottom-${i}`}
+            type={isSource ? "source" : "target"}
+            position={Position.Bottom}
+            id={`bottom-${i}`}
+            style={{
+              ...handleStyle,
+              bottom: -4,
+              left: `${percentage}%`,
+              transform: "translateX(-50%)",
+            }}
+          />
+        );
+      }
     }
 
     // Left handles
     for (let i = 0; i < handleCount; i++) {
-      const percentage = (i / (handleCount - 1)) * 100;
-      handles.push(
-        <Handle
-          key={`left-${i}`}
-          type={i % 2 === 0 ? "target" : "source"}
-          position={Position.Left}
-          id={`left-${i}`}
-          style={{
-            ...handleStyle,
-            left: -4,
-            top: `${percentage}%`,
-            transform: "translateY(-50%)",
-          }}
-        />
-      );
+      const isSource = i % 2 === 1; // Odd indices are source handles
+      const shouldShow = (isSource && showSourceHandles) || (!isSource && showTargetHandles);
+
+      if (shouldShow) {
+        const percentage = (i / (handleCount - 1)) * 100;
+        const handleStyle = isSource ? sourceHandleStyle : targetHandleStyle;
+        handles.push(
+          <Handle
+            key={`left-${i}`}
+            type={isSource ? "source" : "target"}
+            position={Position.Left}
+            id={`left-${i}`}
+            style={{
+              ...handleStyle,
+              left: -4,
+              top: `${percentage}%`,
+              transform: "translateY(-50%)",
+            }}
+          />
+        );
+      }
     }
 
     // Right handles
     for (let i = 0; i < handleCount; i++) {
-      const percentage = (i / (handleCount - 1)) * 100;
-      handles.push(
-        <Handle
-          key={`right-${i}`}
-          type={i % 2 === 0 ? "target" : "source"}
-          position={Position.Right}
-          id={`right-${i}`}
-          style={{
-            ...handleStyle,
-            right: -4,
-            top: `${percentage}%`,
-            transform: "translateY(-50%)",
-          }}
-        />
-      );
+      const isSource = i % 2 === 1; // Odd indices are source handles
+      const shouldShow = (isSource && showSourceHandles) || (!isSource && showTargetHandles);
+
+      if (shouldShow) {
+        const percentage = (i / (handleCount - 1)) * 100;
+        const handleStyle = isSource ? sourceHandleStyle : targetHandleStyle;
+        const handleId = `right-${i}`;
+        const handleType = isSource ? "source" : "target";
+
+        console.log(`Creating handle: ${handleId}, type: ${handleType}, isSource: ${isSource}`);
+
+        handles.push(
+          <Handle
+            key={handleId}
+            type={handleType}
+            position={Position.Right}
+            id={handleId}
+            style={{
+              ...handleStyle,
+              right: -4,
+              top: `${percentage}%`,
+              transform: "translateY(-50%)",
+            }}
+          />
+        );
+      }
     }
 
+    console.log('Generated handles count:', handles.length);
     return handles;
-  }, [handleStyle, isHovered, selected]);
+  }, [sourceHandleStyle, targetHandleStyle, isHovered, selected]);
 
   return (
     <Box

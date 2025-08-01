@@ -13,6 +13,7 @@ export interface WorkflowManagerProps {
 }
 
 export interface NodeData {
+    id: string;
     name?: string;
     description?: string;
     roles?: string[];
@@ -54,14 +55,10 @@ export interface WorkflowExportData {
     instanceId: string;
     nodes: Node[];
     edges: Edge[];
-    serverNodes: ServerNode[];
-    customNodes: ServerNode[];
     metadata: {
         savedAt: string;
         totalNodes: number;
         totalEdges: number;
-        totalServerNodes: number;
-        totalCustomNodes: number;
         connectionMode: string;
     };
 } 

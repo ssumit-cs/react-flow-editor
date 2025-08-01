@@ -10,23 +10,72 @@ export const useWorkflowConnections = (
 ) => {
     // Connection validation function to allow flexible connections
     const isValidConnection = useCallback((connection: Connection) => {
+        console.log('Validating connection:', connection);
+
+        // Check if connection has required properties
+        if (!connection.source || !connection.target || !connection.sourceHandle || !connection.targetHandle) {
+            console.log('Connection missing required properties');
+            return false;
+        }
+
+        // Prevent self-connection
+        if (connection.source === connection.target) {
+            console.log('Self-connection not allowed');
+            return false;
+        }
+
         // Allow connections between any handles
         // This enables bottom-to-top, top-to-bottom, left-to-right, etc.
+        console.log('Connection is valid');
         return true;
     }, []);
 
     const onConnect = useCallback(
         (connection: Connection) => {
-            // Validate the connection
-            if (!isValidConnection(connection)) {
-                return;
-            }
+            console.log('Connection attempt:', connection);
 
-            // Store the pending connection and show the dialog
-            setPendingConnection(connection);
-            setShowEdgeNameDialog(true);
+            try {
+                // Validate the connection
+                if (!isValidConnection(connection)) {
+                    console.log('Connection invalid');
+                    return;
+                }
+
+                console.log('Creating edge...');
+                // Create edge immediately for testing
+                const newEdge: Edge = {
+                    id: `edge-${Date.now()}`,
+                    source: connection.source!,
+                    target: connection.target!,
+                    sourceHandle: connection.sourceHandle!,
+                    targetHandle: connection.targetHandle!,
+                    type: "customEdge",
+                    data: {
+                        label: "Connection",
+                        roles: [],
+                    },
+                };
+
+                console.log('New edge:', newEdge);
+                setEdges((eds: Edge[]) => {
+                    try {
+                        const updatedEdges = addEdge(newEdge, eds);
+                        console.log('Updated edges:', updatedEdges);
+                        return updatedEdges;
+                    } catch (error) {
+                        console.error('Error adding edge:', error);
+                        return eds;
+                    }
+                });
+
+                // Comment out dialog for now
+                // setPendingConnection(connection);
+                // setShowEdgeNameDialog(true);
+            } catch (error) {
+                console.error('Error in onConnect:', error);
+            }
         },
-        [isValidConnection, setPendingConnection, setShowEdgeNameDialog]
+        [isValidConnection, setEdges]
     );
 
     const handleRoleToggle = useCallback((role: string, isEditing: boolean = false) => {

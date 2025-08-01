@@ -30,7 +30,7 @@ export const useWorkflowDragDrop = (
                 });
 
                 const newNode: Node = {
-                    id: `node-${Date.now()}`,
+                    id: `node-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
                     type,
                     position,
                     data: {
@@ -38,8 +38,8 @@ export const useWorkflowDragDrop = (
                         description: nodeData.description,
                         roles: nodeData.roles || [],
                         category: nodeData.category,
-                        isServerNode: nodeData.isServerNode,
-                        serverNodeId: nodeData.serverNodeId,
+                        type: nodeData.type,
+                        isTemplate: false, // Always false for workflow nodes
                         onDelete: (e: React.MouseEvent, id: string) => {
                             e.stopPropagation();
                             handleNodeDelete(id);
